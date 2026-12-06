@@ -23,6 +23,7 @@ func NewAutoAuthenticatorMetrics() *AutoAuthenticatorMetrics {
 			Subsystem:                       "soteria",
 			Name:                            "auto_auth_latency_seconds",
 			Help:                            "Automatic authentication latency in seconds",
+			Unit:                            "",
 			ConstLabels:                     prometheus.Labels{},
 			Buckets:                         prometheus.DefBuckets,
 			NativeHistogramBucketFactor:     0,
@@ -57,6 +58,7 @@ func NewAPIMetrics() *APIMetrics {
 			Subsystem:   "soteria",
 			Name:        "auth_total",
 			Help:        "Total number of authentication attempts",
+			Unit:        "",
 			ConstLabels: prometheus.Labels{},
 		}, []string{"company", "status", "source"}),
 		acl: prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -64,6 +66,7 @@ func NewAPIMetrics() *APIMetrics {
 			Subsystem:   "soteria",
 			Name:        "acl_total",
 			Help:        "Total number of authorization attempts",
+			Unit:        "",
 			ConstLabels: prometheus.Labels{},
 		}, []string{"company", "status"}),
 	}
