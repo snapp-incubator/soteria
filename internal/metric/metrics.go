@@ -23,7 +23,7 @@ func NewAutoAuthenticatorMetrics() *AutoAuthenticatorMetrics {
 			Subsystem:                       "soteria",
 			Name:                            "auto_auth_latency_seconds",
 			Help:                            "Automatic authentication latency in seconds",
-			Unit:                            "",
+			Unit:                            "seconds",
 			ConstLabels:                     prometheus.Labels{},
 			Buckets:                         prometheus.DefBuckets,
 			NativeHistogramBucketFactor:     0,
