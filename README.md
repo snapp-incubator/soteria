@@ -161,7 +161,19 @@ Here are list of different signing methods
 - EdDSA
 - HS512 \*
 - PS256
+- ML-DSA-44 \*
+- ML-DSA-65 \*
+- ML-DSA-87 \*
   **Note**: only the methods with `*` are supported for now.
+
+ML-DSA is the post-quantum signature scheme of FIPS 204, with the algorithm names of [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964). Its keys are public keys in PEM (`BEGIN PUBLIC KEY`), and a key must be of the same kind as `signing_method`. With OpenSSL 3.5 or later, a pair is made like this:
+
+```bash
+openssl genpkey -algorithm ML-DSA-65 -out private.pem
+openssl pkey -in private.pem -pubout -out public.pem
+```
+
+An ML-DSA signature is 2,420 to 4,627 bytes, against 256 bytes for RS512 with a 2048-bit key, so the MQTT broker and every proxy in front of the validator must accept a longer token. A vendor of type `auto` needs no change of its configuration: the validator checks the signature, and soteria reads the claims of an ML-DSA token as it does for the other methods.
 
 ### Tenants
 

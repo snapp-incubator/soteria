@@ -29,6 +29,8 @@ func (b Builder) GenerateKeys(method string, keys map[string]string) (map[string
 		keyList, err = b.GenerateHMACKeys(keys)
 	case strings.HasPrefix(method, "ES"):
 		keyList, err = b.GenerateECDSAKeys(keys)
+	case strings.HasPrefix(method, "ML-DSA-"):
+		keyList, err = b.GenerateMLDSAKeys(method, keys)
 	default:
 		return nil, ErrInvalidKeyType
 	}
@@ -69,6 +71,21 @@ func (b Builder) GenerateECDSAKeys(raw map[string]string) (map[string]any, error
 		}
 
 		keys[iss] = bytes
+	}
+
+	return keys, nil
+}
+
+func (b Builder) GenerateMLDSAKeys(method string, raw map[string]string) (map[string]any, error) {
+	keys := make(map[string]any)
+
+	for iss, publicKey := range raw {
+		key, err := parseMLDSAPublicKeyFromPEM(method, []byte(publicKey))
+		if err != nil {
+			return nil, fmt.Errorf("could not read public key of issuer %s: %w", iss, err)
+		}
+
+		keys[iss] = key
 	}
 
 	return keys, nil
