@@ -15,6 +15,7 @@ import (
 	"github.com/snapp-incubator/soteria/pkg/strconv"
 	"github.com/snapp-incubator/soteria/pkg/validator"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -36,7 +37,7 @@ type AutoAuthenticator struct {
 // isSuperuser is a flag that authenticator set it true when credentials is related to a superuser.
 func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant string) error {
 	ctx, span := a.Tracer.Start(ctx, "auto-authenticator.auth")
-	span.End()
+	defer span.End()
 
 	headers := http.Header{
 		validator.ServiceNameHeader: []string{"soteria"},
@@ -50,6 +51,7 @@ func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant 
 
 	if a.Tenants.Known(tenant) {
 		headers.Set(validator.TenantIDHeader, tenant)
+		span.SetAttributes(attribute.String("tenant", tenant))
 	}
 
 	otel.GetTextMapPropagator().Inject(ctx, propagation.HeaderCarrier(headers))
@@ -57,6 +59,7 @@ func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant 
 	start := time.Now()
 
 	if err := a.Validator.Validate(ctx, headers, "bearer "+tokenString); err != nil {
+		span.RecordError(err)
 		a.Metrics.Latency(time.Since(start).Seconds(), a.Company, err)
 
 		return fmt.Errorf("token is invalid: %w (validator response time %g)", err, time.Since(start).Seconds())

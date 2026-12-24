@@ -13,6 +13,9 @@ import (
 	"github.com/snapp-incubator/soteria/pkg/acl"
 	"github.com/snapp-incubator/soteria/pkg/validator"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel/attribute"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/zap"
 )
@@ -153,4 +156,32 @@ func TestTenants_Off(t *testing.T) {
 		ACL(context.Background(), acl.Pub, driverToken(t), validDriverLocationTopic, tenantB)
 	require.NoError(t, err)
 	require.True(t, ok)
+}
+
+// The span must cover the call to the validator, which is where the time of a login goes.
+func TestAutoAuthenticator_Span(t *testing.T) {
+	t.Parallel()
+
+	recorder := tracetest.NewSpanRecorder()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+
+	endedInCall := make(chan int, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(res http.ResponseWriter, _ *http.Request) {
+		endedInCall <- len(recorder.Ended())
+
+		res.Header().Set("X-User-Data", "{}")
+	}))
+	t.Cleanup(server.Close)
+
+	auth, ok := buildVendor(t, tenantVendor(t, "auto"), server.URL).(*authenticator.AutoAuthenticator)
+	require.True(t, ok)
+
+	auth.Tracer = provider.Tracer("")
+
+	require.NoError(t, auth.Auth(context.Background(), driverToken(t), tenantB))
+	require.Zero(t, <-endedInCall)
+
+	spans := recorder.Ended()
+	require.Len(t, spans, 1)
+	require.Contains(t, spans[0].Attributes(), attribute.String("tenant", tenantB))
 }
