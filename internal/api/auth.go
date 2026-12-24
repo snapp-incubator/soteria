@@ -16,6 +16,17 @@ type AuthRequest struct {
 	Username string `json:"username,omitempty"`
 	Password string `json:"password,omitempty"`
 	ClientID string `json:"client_id,omitempty"`
+	TenantID string `json:"tenantID,omitempty"`
+}
+
+// Tenant is the tenant that the client asks for. MQTT has no field for it, so a client whose token is in the
+// username sends it as the password.
+func (r AuthRequest) Tenant() string {
+	if r.TenantID != "" {
+		return r.TenantID
+	}
+
+	return r.Password
 }
 
 type AuthResponse struct {
@@ -63,6 +74,7 @@ func (a API) Authv2(c fiber.Ctx) error {
 		zap.String("authenticator", auth.GetCompany()),
 		zap.String("client-id", request.ClientID),
 		zap.String("source", source),
+		zap.String("tenant", request.TenantID),
 	)
 
 	span.SetAttributes(
@@ -73,7 +85,7 @@ func (a API) Authv2(c fiber.Ctx) error {
 		attribute.String("password", request.Password),
 	)
 
-	if err := auth.Auth(ctx, token); err != nil {
+	if err := auth.Auth(ctx, token, request.Tenant()); err != nil {
 		span.RecordError(err)
 		a.Metrics.AuthFailed(auth.GetCompany(), source, err)
 

@@ -47,6 +47,8 @@ type (
 		Jwt                JWT                        `json:"jwt"                            koanf:"jwt"`
 		Type               string                     `json:"type,omitempty"                 koanf:"type"`
 		HashIDMap          map[string]topics.HashData `json:"hash_id_map,omitempty"          koanf:"hashid_map"`
+		DefaultTenant      string                     `json:"default_tenant,omitempty"       koanf:"default_tenant"`
+		TenantPrefixMap    map[string]string          `json:"tenant_prefix_map,omitempty"    koanf:"tenant_prefix_map"`
 	}
 
 	JWT struct {

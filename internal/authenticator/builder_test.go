@@ -41,7 +41,9 @@ func TestBuilderInvalidAuthenticator(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "internal",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "internal",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -78,6 +80,8 @@ func TestBuilderAutoAuthenticator(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
 				Jwt: config.JWT{
 					IssName:       "",
 					SubName:       "",
@@ -125,7 +129,9 @@ func TestBuilderInternalAuthenticator(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "internal",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "internal",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -164,7 +170,9 @@ func TestBuilderInternalAuthenticatorWithInvalidKey(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "admin",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "admin",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -201,7 +209,9 @@ func TestBuilderManualAuthenticatorWithoutKey(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "snapp",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "snapp",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -246,7 +256,7 @@ func TestBuilderManualAuthenticatorWithoutKey(t *testing.T) {
 	require.ErrorIs(err, authenticator.ErrNoKeys)
 }
 
-// nolint: funlen
+// nolint: funlen, dupl
 func TestBuilderManualAuthenticator(t *testing.T) {
 	t.Parallel()
 
@@ -256,7 +266,9 @@ func TestBuilderManualAuthenticator(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "snapp",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "snapp",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -333,7 +345,9 @@ func TestBuilderManualAuthenticatorInvalidMapping_1(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "snapp",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "snapp",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -404,7 +418,9 @@ func TestBuilderManualAuthenticatorInvalidMapping_2(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "snapp",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "snapp",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",
@@ -468,7 +484,7 @@ func TestBuilderManualAuthenticatorInvalidMapping_2(t *testing.T) {
 	require.ErrorIs(err, authenticator.ErrNoDefaultCaseIssEntity)
 }
 
-// nolint: funlen
+// nolint: funlen, dupl
 func TestBuilderManualAuthenticatorInvalidAccess(t *testing.T) {
 	t.Parallel()
 
@@ -478,7 +494,9 @@ func TestBuilderManualAuthenticatorInvalidAccess(t *testing.T) {
 		Tracer: noop.NewTracerProvider().Tracer(""),
 		Vendors: []config.Vendor{
 			{
-				Company: "snapp",
+				DefaultTenant:   "",
+				TenantPrefixMap: nil,
+				Company:         "snapp",
 				Jwt: config.JWT{
 					IssName:       "iss",
 					SubName:       "sub",

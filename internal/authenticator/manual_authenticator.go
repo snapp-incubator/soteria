@@ -21,10 +21,11 @@ type ManualAuthenticator struct {
 	Company            string
 	JWTConfig          config.JWT
 	Parser             *jwt.Parser
+	Tenants            Tenants
 }
 
 // Auth check user authentication by checking the user's token.
-func (a ManualAuthenticator) Auth(_ context.Context, tokenString string) error {
+func (a ManualAuthenticator) Auth(_ context.Context, tokenString string, _ string) error {
 	_, err := a.Parser.Parse(tokenString, func(
 		token *jwt.Token,
 	) (any, error) {
@@ -60,6 +61,7 @@ func (a ManualAuthenticator) ACL(
 	accessType acl.AccessType,
 	tokenString string,
 	topic string,
+	tenant string,
 ) (bool, error) {
 	if !a.ValidateAccessType(accessType) {
 		return false, ErrInvalidAccessType
@@ -108,6 +110,10 @@ func (a ManualAuthenticator) ACL(
 	}
 
 	sub := strconv.ToString(claims[a.JWTConfig.SubName])
+
+	if a.Tenants.Enabled() {
+		claims[topics.TenantField] = a.Tenants.Resolve(tenant)
+	}
 
 	topicTemplate := a.TopicManager.ParseTopic(topic, issuer, sub, map[string]any(claims))
 	if topicTemplate == nil {

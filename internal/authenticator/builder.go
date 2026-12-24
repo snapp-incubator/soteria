@@ -158,10 +158,12 @@ func (b Builder) manualAuthenticator(vendor config.Vendor) (*ManualAuthenticator
 			vendor.Company,
 			vendor.IssEntityMap,
 			vendor.IssPeerMap,
+			vendor.TenantPrefixMap,
 			b.Logger.Named("topic-manager"),
 		),
 		JWTConfig: vendor.Jwt,
 		Parser:    jwt.NewParser(jwt.WithValidMethods([]string{vendor.Jwt.SigningMethod})),
+		Tenants:   Tenants{Default: vendor.DefaultTenant, Prefixes: vendor.TenantPrefixMap},
 	}, nil
 }
 
@@ -188,11 +190,13 @@ func (b Builder) autoAuthenticator(vendor config.Vendor) (*AutoAuthenticator, er
 			vendor.Company,
 			vendor.IssEntityMap,
 			vendor.IssPeerMap,
+			vendor.TenantPrefixMap,
 			b.Logger.Named("topic-manager"),
 		),
 		Tracer:    b.Tracer,
 		JWTConfig: vendor.Jwt,
 		Validator: client,
 		Parser:    jwt.NewParser(),
+		Tenants:   Tenants{Default: vendor.DefaultTenant, Prefixes: vendor.TenantPrefixMap},
 	}, nil
 }

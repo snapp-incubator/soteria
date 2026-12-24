@@ -2,12 +2,16 @@ package authenticator_test
 
 import (
 	"crypto/rsa"
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"os"
+	"testing"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/stretchr/testify/require"
 )
 
 const (
@@ -128,4 +132,13 @@ func getSampleToken(issuer string, key *rsa.PrivateKey) (string, error) {
 	}
 
 	return tokenString, nil
+}
+
+func publicPEM(t *testing.T, key any) string {
+	t.Helper()
+
+	der, err := x509.MarshalPKIXPublicKey(key)
+	require.NoError(t, err)
+
+	return string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Headers: nil, Bytes: der}))
 }

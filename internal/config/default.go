@@ -51,7 +51,9 @@ func Default() Config {
 
 func SnappVendor() Vendor { // nolint: funlen
 	return Vendor{
-		Type: "manual",
+		DefaultTenant:   "",
+		TenantPrefixMap: nil,
+		Type:            "manual",
 		AllowedAccessTypes: []string{
 			"pub",
 			"sub",

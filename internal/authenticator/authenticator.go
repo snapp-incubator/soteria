@@ -9,17 +9,21 @@ import (
 type Authenticator interface {
 	// Auth check user authentication by checking the user's token.
 	// it returns error in case of any issue with the user token.
+	// tenant is what the client asks for, and it can be empty or unknown.
 	Auth(
 		ctx context.Context,
 		tokenString string,
+		tenant string,
 	) error
 
 	// ACL check a user access to a topic.
+	// tenant is what the broker reports for the client, and it can be empty or unknown.
 	ACL(
 		ctx context.Context,
 		accessType acl.AccessType,
 		tokenString string,
 		topic string,
+		tenant string,
 	) (bool, error)
 
 	// ValidateAccessType checks access type for specific topic

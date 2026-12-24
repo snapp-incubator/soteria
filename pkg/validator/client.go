@@ -11,6 +11,7 @@ import (
 
 const (
 	ServiceNameHeader = "X-Service-Name"
+	TenantIDHeader    = "X-Tenant-Id"
 
 	validateURI    = "/api/v3/internal/validate"
 	authHeader     = "Authorization"

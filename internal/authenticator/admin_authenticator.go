@@ -20,7 +20,7 @@ type AdminAuthenticator struct {
 
 // Auth check user authentication by checking the user's token
 // isSuperuser is a flag that authenticator set it true when credentials is related to a superuser.
-func (a AdminAuthenticator) Auth(_ context.Context, tokenString string) error {
+func (a AdminAuthenticator) Auth(_ context.Context, tokenString string, _ string) error {
 	_, err := a.Parser.Parse(tokenString, func(
 		token *jwt.Token,
 	) (any, error) {
@@ -48,6 +48,7 @@ func (a AdminAuthenticator) Auth(_ context.Context, tokenString string) error {
 func (a AdminAuthenticator) ACL(
 	_ context.Context,
 	_ acl.AccessType,
+	_ string,
 	_ string,
 	_ string,
 ) (bool, error) {

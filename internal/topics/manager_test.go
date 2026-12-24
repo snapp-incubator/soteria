@@ -135,7 +135,7 @@ func TestTopicManager(t *testing.T) {
 		t.Errorf("invalid default hash-id: %s", err)
 	}
 
-	topicManager := topics.NewTopicManager(cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, zap.NewNop())
+	topicManager := topics.NewTopicManager(cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, nil, zap.NewNop())
 
 	sub := "DXKgaNQa7N5Y7bo"
 

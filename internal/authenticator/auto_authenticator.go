@@ -27,13 +27,14 @@ type AutoAuthenticator struct {
 	JWTConfig          config.JWT
 	Validator          validator.Client
 	Parser             *jwt.Parser
+	Tenants            Tenants
 	Tracer             trace.Tracer
 	Metrics            *metric.AutoAuthenticatorMetrics
 }
 
 // Auth check user authentication by checking the user's token
 // isSuperuser is a flag that authenticator set it true when credentials is related to a superuser.
-func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string) error {
+func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant string) error {
 	ctx, span := a.Tracer.Start(ctx, "auto-authenticator.auth")
 	span.End()
 
@@ -45,6 +46,10 @@ func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string) error {
 		"X-APP-Name":                []string{"soteria"},
 		"X-Original-URI":            []string{"/v2/auth"},
 		"locale":                    []string{"en-US"},
+	}
+
+	if a.Tenants.Known(tenant) {
+		headers.Set(validator.TenantIDHeader, tenant)
 	}
 
 	otel.GetTextMapPropagator().Inject(ctx, propagation.HeaderCarrier(headers))
@@ -69,6 +74,7 @@ func (a AutoAuthenticator) ACL(
 	accessType acl.AccessType,
 	tokenString string,
 	topic string,
+	tenant string,
 ) (bool, error) {
 	if !a.ValidateAccessType(accessType) {
 		return false, ErrInvalidAccessType
@@ -91,6 +97,10 @@ func (a AutoAuthenticator) ACL(
 	}
 
 	sub := strconv.ToString(claims[a.JWTConfig.SubName])
+
+	if a.Tenants.Enabled() {
+		claims[topics.TenantField] = a.Tenants.Resolve(tenant)
+	}
 
 	topicTemplate := a.TopicManager.ParseTopic(topic, issuer, sub, map[string]any(claims))
 	if topicTemplate == nil {

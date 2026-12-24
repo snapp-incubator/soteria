@@ -45,6 +45,9 @@ const (
 	EmqCabHashPrefix = "emqch"
 
 	Default = "default"
+
+	// TenantField is the name of the tenant in a topic template.
+	TenantField = "tenant"
 )
 
 type Manager struct {
@@ -53,6 +56,7 @@ type Manager struct {
 	TopicTemplates []Template
 	IssEntityMap   map[string]string
 	IssPeerMap     map[string]string
+	TenantPrefixes map[string]string
 	Functions      template.FuncMap
 	Logger         *zap.Logger
 }
@@ -62,7 +66,7 @@ func NewTopicManager(
 	topicList []Topic,
 	hashIDManager map[string]*hashids.HashID,
 	company string,
-	issEntityMap, issPeerMap map[string]string,
+	issEntityMap, issPeerMap, tenantPrefixes map[string]string,
 	logger *zap.Logger,
 ) *Manager {
 	manager := &Manager{ //nolint: exhaustruct_v5
@@ -70,6 +74,7 @@ func NewTopicManager(
 		Company:        company,
 		IssEntityMap:   issEntityMap,
 		IssPeerMap:     issPeerMap,
+		TenantPrefixes: tenantPrefixes,
 		Logger: logger.With(
 			zap.String("company", company),
 		),
@@ -81,6 +86,7 @@ func NewTopicManager(
 		"EncodeHashID": manager.EncodeHashID,
 		"EncodeMD5":    manager.EncodeMD5,
 		"IssToPeer":    manager.IssPeerMapper,
+		"TenantPrefix": manager.TenantPrefixMapper,
 	}
 
 	templates := make([]Template, 0, len(topicList))
@@ -185,6 +191,15 @@ func (t *Manager) IssPeerMapper(iss string) string {
 	}
 
 	return t.IssPeerMap[Default]
+}
+
+// TenantPrefixMapper returns the topic prefix of a tenant, which is the tenant itself when it has no prefix.
+func (t *Manager) TenantPrefixMapper(tenant string) string {
+	if prefix, ok := t.TenantPrefixes[tenant]; ok {
+		return prefix
+	}
+
+	return tenant
 }
 
 func NewHashIDManager(hidmap map[string]HashData) (map[string]*hashids.HashID, error) {

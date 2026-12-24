@@ -57,10 +57,10 @@ func (suite *AdminAuthenticatorTestSuite) TestAuth() {
 	require := suite.Require()
 
 	suite.Run("testing admin token auth", func() {
-		require.NoError(suite.Authenticator.Auth(context.Background(), suite.AdminToken))
+		require.NoError(suite.Authenticator.Auth(context.Background(), suite.AdminToken, ""))
 	})
 
 	suite.Run("testing invalid token auth", func() {
-		require.Error(suite.Authenticator.Auth(context.Background(), invalidToken))
+		require.Error(suite.Authenticator.Auth(context.Background(), invalidToken, ""))
 	})
 }

@@ -180,6 +180,7 @@ func (suite *APITestSuite) TestToken() {
 				Username: c.username,
 				Password: "",
 				ClientID: "",
+				TenantID: "",
 			})
 			require.NoError(err)
 

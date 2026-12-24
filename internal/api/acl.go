@@ -23,6 +23,7 @@ type ACLRequest struct {
 	Password string `json:"password"`
 	Topic    string `json:"topic"`
 	Action   string `json:"action"`
+	TenantID string `json:"tenantID"`
 }
 
 // ACLv2 is the handler responsible for ACL requests coming from EMQv5.
@@ -62,6 +63,7 @@ func (a API) ACLv2(c fiber.Ctx) error {
 		zap.String("username", request.Username),
 		zap.String("password", request.Password),
 		zap.String("authenticator", auth.GetCompany()),
+		zap.String("tenant", request.TenantID),
 	)
 
 	span.SetAttributes(
@@ -70,6 +72,7 @@ func (a API) ACLv2(c fiber.Ctx) error {
 		attribute.String("username", request.Username),
 		attribute.String("password", request.Password),
 		attribute.String("authenticator", auth.GetCompany()),
+		attribute.String("tenant", request.TenantID),
 	)
 
 	var access acl.AccessType
@@ -81,7 +84,7 @@ func (a API) ACLv2(c fiber.Ctx) error {
 		access = acl.Sub
 	}
 
-	ok, err := auth.ACL(ctx, access, token, topic)
+	ok, err := auth.ACL(ctx, access, token, topic, request.TenantID)
 	if err != nil || !ok {
 		if err != nil {
 			span.RecordError(err)

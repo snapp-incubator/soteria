@@ -97,12 +97,15 @@ func (suite *AutoAuthenticatorTestSuite) SetupSuite() {
 		Company:            "snapp",
 		Parser:             jwt.NewParser(),
 		Metrics:            metric.NewAutoAuthenticatorMetrics(),
-		TopicManager:       topics.NewTopicManager(cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, zap.NewNop()),
+		TopicManager: topics.NewTopicManager(
+			cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, nil, zap.NewNop(),
+		),
 		JWTConfig: config.JWT{
 			IssName:       "iss",
 			SubName:       "sub",
 			SigningMethod: "rsa256",
 		},
+		Tenants: authenticator.Tenants{Default: "", Prefixes: nil},
 	}
 }
 
@@ -110,11 +113,11 @@ func (suite *AutoAuthenticatorTestSuite) TestAuth() {
 	require := suite.Require()
 
 	suite.Run("testing valid token auth", func() {
-		require.NoError(suite.Authenticator.Auth(context.Background(), suite.Token))
+		require.NoError(suite.Authenticator.Auth(context.Background(), suite.Token, ""))
 	})
 
 	suite.Run("testing invalid token auth", func() {
-		require.Error(suite.Authenticator.Auth(context.Background(), invalidToken))
+		require.Error(suite.Authenticator.Auth(context.Background(), invalidToken, ""))
 	})
 }
 
@@ -134,7 +137,9 @@ func TestAutoAuthenticator_ValidateTopicBySender(t *testing.T) {
 	authenticator := authenticator.AutoAuthenticator{
 		AllowedAccessTypes: []acl.AccessType{acl.Pub, acl.Sub},
 		Company:            "snapp",
-		TopicManager:       topics.NewTopicManager(cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, zap.NewNop()),
+		TopicManager: topics.NewTopicManager(
+			cfg.Topics, hid, "snapp", cfg.IssEntityMap, cfg.IssPeerMap, nil, zap.NewNop(),
+		),
 	}
 
 	t.Run("testing valid driver cab event", func(t *testing.T) {

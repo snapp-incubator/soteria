@@ -163,6 +163,26 @@ Here are list of different signing methods
 - PS256
   **Note**: only the methods with `*` are supported for now.
 
+### Tenants
+
+One vendor can serve several tenants, each with its own topic prefix. Without these two keys, a vendor has no tenants and ignores what a client asks for.
+
+```yaml
+default_tenant: "tenant-a"
+tenant_prefix_map:
+  tenant-a: "tenant-a"
+  tenant-b: "b"
+topics:
+  - type: driver_location
+    template: ^{{TenantPrefix .tenant}}/driver/{{.sub}}/location$
+```
+
+- On `/v2/auth`, a client names its tenant in `tenantID`, or in `password` when there is no `tenantID`. For a vendor of type `auto`, a tenant that is in `tenant_prefix_map` goes to the validator in the `X-Tenant-Id` header.
+- On `/v2/acl`, the broker names the tenant in `tenantID`, and `.tenant` in a topic template is that tenant.
+- A tenant that is empty or not in `tenant_prefix_map` becomes `default_tenant`, and no header goes to the validator. A `tenant` claim in the token does not choose the tenant.
+
+`tenantID` on `/v2/acl` decides which prefix a client may use, so the broker must take it from the client's session after the login, and not from something that a client can change later.
+
 ### Topic Configuration
 
 ```yaml
