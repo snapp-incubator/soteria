@@ -63,6 +63,11 @@ func (a AdminAuthenticator) GetCompany() string {
 	return a.Company
 }
 
+// Tenant is empty: an admin has no tenant.
+func (a AdminAuthenticator) Tenant(string) string {
+	return ""
+}
+
 func (a AdminAuthenticator) IsSuperuser() bool {
 	return true
 }

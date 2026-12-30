@@ -33,6 +33,22 @@ type AuthResponse struct {
 	Result      string `json:"result,omitempty"`
 	IsSuperuser bool   `json:"is_superuser,omitempty"`
 	ExpireAt    int64  `json:"expire_at,omitempty"`
+	// ClientAttrs stay with the client's session in EMQX (5.7 or later).
+	ClientAttrs *ClientAttrs `json:"client_attrs,omitempty"`
+}
+
+// ClientAttrs name the tenant of a client after its login. The broker sends it back on /v2/acl as
+// ${client_attrs.tenantID}.
+type ClientAttrs struct {
+	TenantID string `json:"tenantID"`
+}
+
+func clientAttrs(tenant string) *ClientAttrs {
+	if tenant == "" {
+		return nil
+	}
+
+	return &ClientAttrs{TenantID: tenant}
 }
 
 // Authv2 is the handler responsible for authentication.
@@ -58,6 +74,7 @@ func (a API) Authv2(c fiber.Ctx) error {
 			Result:      "deny",
 			IsSuperuser: false,
 			ExpireAt:    0,
+			ClientAttrs: nil,
 		})
 	}
 
@@ -100,6 +117,7 @@ func (a API) Authv2(c fiber.Ctx) error {
 			Result:      "deny",
 			IsSuperuser: false,
 			ExpireAt:    0,
+			ClientAttrs: nil,
 		})
 	}
 
@@ -111,5 +129,6 @@ func (a API) Authv2(c fiber.Ctx) error {
 		Result:      "allow",
 		IsSuperuser: auth.IsSuperuser(),
 		ExpireAt:    0,
+		ClientAttrs: clientAttrs(auth.Tenant(request.Tenant())),
 	})
 }

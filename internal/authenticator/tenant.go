@@ -29,3 +29,12 @@ func (t Tenants) Resolve(requested string) string {
 
 	return t.Default
 }
+
+// Of is Resolve for a vendor that may have no tenants: then it returns an empty string.
+func (t Tenants) Of(requested string) string {
+	if !t.Enabled() {
+		return ""
+	}
+
+	return t.Resolve(requested)
+}

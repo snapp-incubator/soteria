@@ -32,6 +32,10 @@ type Authenticator interface {
 	// GetCompany Return the Company Field of The Inherited Objects
 	GetCompany() string
 
+	// Tenant returns the tenant of a client that asks for the given one, or an empty string when the vendor has no
+	// tenants.
+	Tenant(requested string) string
+
 	// IsSuperuser changes the Auth response in case of successful authentication
 	// and shows user as superuser which disables the ACL.
 	IsSuperuser() bool

@@ -131,6 +131,10 @@ func (a AutoAuthenticator) GetCompany() string {
 	return a.Company
 }
 
+func (a AutoAuthenticator) Tenant(requested string) string {
+	return a.Tenants.Of(requested)
+}
+
 func (a AutoAuthenticator) IsSuperuser() bool {
 	return false
 }
