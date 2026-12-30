@@ -60,6 +60,8 @@ type (
 	Validator struct {
 		URL     string        `json:"url,omitempty"     koanf:"url"`
 		Timeout time.Duration `json:"timeout,omitempty" koanf:"timeout"`
+		// TenantURLs are the validators of the tenants that have one of their own. The others use URL.
+		TenantURLs map[string]string `json:"tenant_urls,omitempty" koanf:"tenant_urls"`
 	}
 )
 

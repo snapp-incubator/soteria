@@ -190,6 +190,7 @@ topics:
 ```
 
 - On `/v2/auth`, a client names its tenant in `tenantID`, or in `password` when there is no `tenantID`. For a vendor of type `auto`, a tenant that is in `tenant_prefix_map` goes to the validator in the `X-Tenant-Id` header.
+- A tenant whose tokens have keys of their own can have its own validator, in `validator.tenant_urls`. Its logins go only there, and every other login goes to `validator.url`.
 - The answer of a successful `/v2/auth` has the tenant in `client_attrs.tenantID`. EMQX keeps it with the session, so its authorization body can send `"tenantID": "${client_attrs.tenantID}"`.
 - On `/v2/acl`, the broker names the tenant in `tenantID`, and `.tenant` in a topic template is that tenant.
 - A tenant that is empty or not in `tenant_prefix_map` becomes `default_tenant`, and no header goes to the validator. A `tenant` claim in the token does not choose the tenant.

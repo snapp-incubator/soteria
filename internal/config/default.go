@@ -39,8 +39,9 @@ func Default() Config {
 			Endpoint: "127.0.0.1:4317",
 		},
 		Validator: Validator{
-			URL:     "http://validator-lb",
-			Timeout: 5 * time.Second,
+			URL:        "http://validator-lb",
+			Timeout:    5 * time.Second,
+			TenantURLs: nil,
 		},
 		Profiler: profiler.Config{
 			Enabled: false,

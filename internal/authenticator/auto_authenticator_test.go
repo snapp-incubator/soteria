@@ -92,6 +92,7 @@ func (suite *AutoAuthenticatorTestSuite) SetupSuite() {
 
 	suite.Authenticator = authenticator.AutoAuthenticator{
 		Validator:          validator.New(testServer.URL, time.Second),
+		TenantValidators:   nil,
 		AllowedAccessTypes: []acl.AccessType{acl.Pub, acl.Sub, acl.PubSub},
 		Tracer:             noop.NewTracerProvider().Tracer(""),
 		Company:            "snapp",

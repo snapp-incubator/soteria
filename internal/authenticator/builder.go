@@ -180,6 +180,11 @@ func (b Builder) autoAuthenticator(vendor config.Vendor) (*AutoAuthenticator, er
 
 	client := validator.New(b.ValidatorConfig.URL, b.ValidatorConfig.Timeout)
 
+	tenantClients := make(map[string]validator.Client, len(b.ValidatorConfig.TenantURLs))
+	for tenant, url := range b.ValidatorConfig.TenantURLs {
+		tenantClients[tenant] = validator.New(url, b.ValidatorConfig.Timeout)
+	}
+
 	return &AutoAuthenticator{
 		AllowedAccessTypes: allowedAccessTypes,
 		Company:            vendor.Company,
@@ -193,10 +198,11 @@ func (b Builder) autoAuthenticator(vendor config.Vendor) (*AutoAuthenticator, er
 			vendor.TenantPrefixMap,
 			b.Logger.Named("topic-manager"),
 		),
-		Tracer:    b.Tracer,
-		JWTConfig: vendor.Jwt,
-		Validator: client,
-		Parser:    jwt.NewParser(),
-		Tenants:   Tenants{Default: vendor.DefaultTenant, Prefixes: vendor.TenantPrefixMap},
+		Tracer:           b.Tracer,
+		JWTConfig:        vendor.Jwt,
+		Validator:        client,
+		TenantValidators: tenantClients,
+		Parser:           jwt.NewParser(),
+		Tenants:          Tenants{Default: vendor.DefaultTenant, Prefixes: vendor.TenantPrefixMap},
 	}, nil
 }

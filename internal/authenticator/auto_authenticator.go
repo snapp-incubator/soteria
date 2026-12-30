@@ -27,10 +27,12 @@ type AutoAuthenticator struct {
 	Company            string
 	JWTConfig          config.JWT
 	Validator          validator.Client
-	Parser             *jwt.Parser
-	Tenants            Tenants
-	Tracer             trace.Tracer
-	Metrics            *metric.AutoAuthenticatorMetrics
+	// TenantValidators are the validators of the tenants that have one of their own. The others use Validator.
+	TenantValidators map[string]validator.Client
+	Parser           *jwt.Parser
+	Tenants          Tenants
+	Tracer           trace.Tracer
+	Metrics          *metric.AutoAuthenticatorMetrics
 }
 
 // Auth check user authentication by checking the user's token
@@ -49,7 +51,13 @@ func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant 
 		"locale":                    []string{"en-US"},
 	}
 
+	client := a.Validator
+
 	if a.Tenants.Known(tenant) {
+		if own, ok := a.TenantValidators[tenant]; ok {
+			client = own
+		}
+
 		headers.Set(validator.TenantIDHeader, tenant)
 		span.SetAttributes(attribute.String("tenant", tenant))
 	}
@@ -58,7 +66,7 @@ func (a AutoAuthenticator) Auth(ctx context.Context, tokenString string, tenant 
 
 	start := time.Now()
 
-	if err := a.Validator.Validate(ctx, headers, "bearer "+tokenString); err != nil {
+	if err := client.Validate(ctx, headers, "bearer "+tokenString); err != nil {
 		span.RecordError(err)
 		a.Metrics.Latency(time.Since(start).Seconds(), a.Company, err)
 

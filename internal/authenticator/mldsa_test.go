@@ -57,7 +57,7 @@ func mldsaAuthenticator(t *testing.T, kind, url string, jwtCfg config.JWT, keys 
 	all, err := authenticator.Builder{
 		Vendors:         []config.Vendor{vendor},
 		Logger:          zap.NewNop(),
-		ValidatorConfig: config.Validator{URL: url, Timeout: time.Second},
+		ValidatorConfig: config.Validator{URL: url, Timeout: time.Second, TenantURLs: nil},
 		Tracer:          noop.NewTracerProvider().Tracer(""),
 	}.Authenticators()
 

@@ -82,6 +82,7 @@ func tenantApp(validatorURL string, tenants authenticator.Tenants) *fiber.App {
 				Company:            "vendor",
 				JWTConfig:          config.JWT{IssName: "iss", SubName: "sub", SigningMethod: "RS512"},
 				Validator:          validator.New(validatorURL, time.Second),
+				TenantValidators:   nil,
 				Parser:             jwt.NewParser(),
 				Tenants:            tenants,
 				Tracer:             tracer,

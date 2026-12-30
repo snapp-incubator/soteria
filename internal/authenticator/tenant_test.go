@@ -53,7 +53,7 @@ func buildVendor(t *testing.T, vendor config.Vendor, url string) authenticator.A
 	all, err := authenticator.Builder{
 		Vendors:         []config.Vendor{vendor},
 		Logger:          zap.NewNop(),
-		ValidatorConfig: config.Validator{URL: url, Timeout: time.Second},
+		ValidatorConfig: config.Validator{URL: url, Timeout: time.Second, TenantURLs: nil},
 		Tracer:          noop.NewTracerProvider().Tracer(""),
 	}.Authenticators()
 	require.NoError(t, err)
@@ -184,4 +184,59 @@ func TestAutoAuthenticator_Span(t *testing.T) {
 	spans := recorder.Ended()
 	require.Len(t, spans, 1)
 	require.Contains(t, spans[0].Attributes(), attribute.String("tenant", tenantB))
+}
+
+// TestTenants_OwnValidator checks that a tenant with a validator of its own is never checked by the common one, and
+// that no other client reaches it.
+func TestTenants_OwnValidator(t *testing.T) {
+	t.Parallel()
+
+	serve := func(name string, got chan<- string) string {
+		server := httptest.NewServer(http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
+			got <- name + ":" + req.Header.Get(validator.TenantIDHeader)
+
+			if name == "own" {
+				res.WriteHeader(http.StatusUnauthorized)
+
+				return
+			}
+
+			res.Header().Set("X-User-Data", "{}")
+		}))
+		t.Cleanup(server.Close)
+
+		return server.URL
+	}
+
+	got := make(chan string, 1)
+	vendor := tenantVendor(t, "auto")
+
+	all, err := authenticator.Builder{
+		Vendors: []config.Vendor{vendor},
+		Logger:  zap.NewNop(),
+		ValidatorConfig: config.Validator{
+			URL:        serve("common", got),
+			Timeout:    time.Second,
+			TenantURLs: map[string]string{tenantB: serve("own", got), "tenant-c": "http://unused.invalid"},
+		},
+		Tracer: noop.NewTracerProvider().Tracer(""),
+	}.Authenticators()
+	require.NoError(t, err)
+
+	auth := all[vendor.Company]
+
+	require.NoError(t, auth.Auth(context.Background(), driverToken(t), tenantA))
+	require.Equal(t, "common:"+tenantA, <-got)
+
+	require.NoError(t, auth.Auth(context.Background(), driverToken(t), ""))
+	require.Equal(t, "common:", <-got)
+
+	// tenant-c has a validator, but the vendor does not have that tenant.
+	require.NoError(t, auth.Auth(context.Background(), driverToken(t), "tenant-c"))
+	require.Equal(t, "common:", <-got)
+
+	// The own validator refuses the token, and the common one, which would accept it, is not asked.
+	require.Error(t, auth.Auth(context.Background(), driverToken(t), tenantB))
+	require.Equal(t, "own:"+tenantB, <-got)
+	require.Empty(t, got)
 }

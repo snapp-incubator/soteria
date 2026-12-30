@@ -11,6 +11,9 @@ logger:
 validator:
   url: http://validator-lb
   timeout: "5s"
+  # The validators of the tenants that have one of their own. The other tenants use url:
+  # tenant_urls:
+  #   tenant-b: http://validator-b
 # The list of different vendors or companies that Soteria should work with:
 vendors:
   - allowed_access_types:

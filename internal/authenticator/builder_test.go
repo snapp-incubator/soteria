@@ -23,8 +23,9 @@ func TestBuilderWithoutAuthenticator(t *testing.T) {
 		Logger:  zap.NewNop(),
 		Tracer:  noop.NewTracerProvider().Tracer(""),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -62,8 +63,9 @@ func TestBuilderInvalidAuthenticator(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -99,8 +101,9 @@ func TestBuilderAutoAuthenticator(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "https://httpbin.org",
-			Timeout: 0,
+			URL:        "https://httpbin.org",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -150,8 +153,9 @@ func TestBuilderInternalAuthenticator(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -191,8 +195,9 @@ func TestBuilderInternalAuthenticatorWithInvalidKey(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -247,8 +252,9 @@ func TestBuilderManualAuthenticatorWithoutKey(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -324,8 +330,9 @@ func TestBuilderManualAuthenticator(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -399,8 +406,9 @@ func TestBuilderManualAuthenticatorInvalidMapping_1(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -475,8 +483,9 @@ func TestBuilderManualAuthenticatorInvalidMapping_2(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
@@ -552,8 +561,9 @@ func TestBuilderManualAuthenticatorInvalidAccess(t *testing.T) {
 		},
 		Logger: zap.NewNop(),
 		ValidatorConfig: config.Validator{
-			URL:     "",
-			Timeout: 0,
+			URL:        "",
+			Timeout:    0,
+			TenantURLs: nil,
 		},
 	}
 
