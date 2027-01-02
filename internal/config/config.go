@@ -93,7 +93,11 @@ func New() Config {
 		log.Fatalf("error unmarshalling config: %s", err)
 	}
 
-	indent, err := json.MarshalIndent(instance, "", "\t")
+	if err := instance.loadSecrets("secrets.yml"); err != nil {
+		log.Fatalf("error loading secrets: %s", err)
+	}
+
+	indent, err := json.MarshalIndent(instance.redact(), "", "\t")
 	if err != nil {
 		log.Fatalf("error marshaling configuration to json: %s", err)
 	}

@@ -83,11 +83,23 @@ spec:
               mountPath: "/app/config.yml"
               subPath: "config.yaml"
               readOnly: true
+            {{- if .Values.existingSecret }}
+            - name: secrets
+              mountPath: "/app/secrets.yml"
+              subPath: "secrets.yml"
+              readOnly: true
+            {{- end }}
       volumes:
         - name: configuration
           configMap:
             defaultMode: 0440
             name: {{ include "soteria.fullname" . }}
+        {{- if .Values.existingSecret }}
+        - name: secrets
+          secret:
+            defaultMode: 0440
+            secretName: {{ .Values.existingSecret }}
+        {{- end }}
       dnsPolicy: ClusterFirst
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
