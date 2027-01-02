@@ -116,6 +116,23 @@ The following is a mapping that associates vendors (companies) with the keys use
 If symmetrical keys are utilized, it is important to use their base64 representation.
 It should also be noted that Soteria only requires public keys in cases where asymmetrical keys are employed.
 
+### Secrets
+
+Keys and hash-id salts can be kept apart from the configuration, in the optional file `secrets.yml` next to `config.yml`.
+Soteria adds them to the vendor with the same company, over the values in `config.yml`, and does not start when no vendor has that company or a salt has no entry in the vendor's `hashid_map`.
+The configuration that Soteria prints at start never shows keys or salts.
+
+```yaml
+<<company_name>>:
+  keys:
+    system: "base64-encoded-key"
+  salts:
+    0: "driver-salt"
+    1: "passenger-salt"
+```
+
+In the Helm chart, put this file in a Secret under the key `secrets.yml` and set `existingSecret` to its name.
+
 ### IssEntityMap & IssPeerMap
 
 These two configuration map iss to entity and peer respectively.

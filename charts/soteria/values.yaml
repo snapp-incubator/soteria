@@ -51,6 +51,10 @@ rollingParams:
 serviceMonitor:
   enabled: false
 
+# name of a Secret whose key secrets.yml holds the keys and the salts of the
+# vendors, so that they are not in the values. Soteria reads it at start.
+existingSecret: ""
+
 config:
   default_vendor: "snapp"
   http_port: 9999
